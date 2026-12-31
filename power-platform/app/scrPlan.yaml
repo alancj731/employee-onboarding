@@ -1,0 +1,160 @@
+- lblPlanName:
+    Control: Label@2.5.1
+    Properties:
+      Text: =varHire.'Full Name'
+      X: =40
+      Y: =25
+      Width: =600
+      Height: =55
+      Size: =26
+      FontWeight: =FontWeight.Bold
+      Color: =RGBA(47, 93, 80, 1)
+- lblPlanInfo:
+    Control: Label@2.5.1
+    Properties:
+      Text: =Text(varHire.'Plan Status') & If(IsBlank(varHire.'Work Account'), "", "  ·  " & varHire.'Work Account')
+      X: =40
+      Y: =80
+      Width: =700
+      Height: =35
+- lblComment:
+    Control: Label@2.5.1
+    Properties:
+      Text: ="Manager's comment - " & varHire.'Manager Comment'
+      Visible: =!IsBlank(varHire.'Manager Comment')
+      X: =40
+      Y: =115
+      Width: =900
+      Height: =35
+- btnBack:
+    Control: Classic/Button@2.2.0
+    Properties:
+      Text: ="Back"
+      OnSelect: =Navigate(scrHires)
+      X: =1206
+      Y: =30
+      Width: =120
+      Height: =45
+      Fill: =RGBA(110, 110, 110, 1)
+- btnRefresh:
+    Control: Classic/Button@2.2.0
+    Properties:
+      Text: ="Refresh"
+      OnSelect: =Refresh('New Hires'); Refresh('Onboarding Tasks'); Set(varHire, LookUp('New Hires', 'New Hire' = varHire.'New Hire'))
+      X: =1076
+      Y: =30
+      Width: =120
+      Height: =45
+      Fill: =RGBA(110, 110, 110, 1)
+- btnSend:
+    Control: Classic/Button@2.2.0
+    Properties:
+      Text: ="Send to manager"
+      Visible: =varHire.'Plan Status' = 'Plan Statuses'.Draft || varHire.'Plan Status' = 'Plan Statuses'.'Changes needed'
+      DisplayMode: =If(CountRows(galTasks.AllItems) = 0, DisplayMode.Disabled, DisplayMode.Edit)
+      OnSelect: |-
+        =Set(varHire, Patch('New Hires', varHire, { 'Plan Status': 'Plan Statuses'.'Waiting for approval' }))
+      X: =1126
+      Y: =90
+      Width: =200
+      Height: =45
+      Fill: =RGBA(47, 93, 80, 1)
+- btnEdit:
+    Control: Classic/Button@2.2.0
+    Properties:
+      Text: ="Edit details"
+      Visible: =varHire.'Plan Status' = 'Plan Statuses'.Draft || varHire.'Plan Status' = 'Plan Statuses'.'Changes needed'
+      OnSelect: =Set(varStep, 2); EditForm(frmDetails); Navigate(scrAdd)
+      X: =956
+      Y: =90
+      Width: =160
+      Height: =45
+      Fill: =RGBA(110, 110, 110, 1)
+- galTasks:
+    Control: Gallery@2.15.0
+    Variant: Vertical
+    Properties:
+      Items: =Sort(Filter('Onboarding Tasks', 'New Hire'.'New Hire' = varHire.'New Hire'), Order)
+      X: =40
+      Y: =160
+      Width: =1286
+      Height: =590
+      TemplateSize: =78
+    Children:
+      - lblTask:
+          Control: Label@2.5.1
+          Properties:
+            Text: =ThisItem.Title
+            X: =10
+            Y: =5
+            Width: =620
+            Height: =32
+            Size: =14
+            FontWeight: =FontWeight.Semibold
+      - lblReason:
+          Control: Label@2.5.1
+          Properties:
+            Text: =ThisItem.Reason
+            X: =10
+            Y: =36
+            Width: =760
+            Height: =36
+            Size: =10
+            Color: =RGBA(90, 90, 90, 1)
+      - lblAI:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="AI suggestion"
+            Visible: =ThisItem.'Task Source' = 'Task Sources'.Suggested
+            Align: =Align.Center
+            X: =640
+            Y: =6
+            Width: =130
+            Height: =28
+            Size: =10
+            Fill: =RGBA(225, 215, 245, 1)
+      - lblOwner:
+          Control: Label@2.5.1
+          Properties:
+            Text: =Text(ThisItem.'Owner Role') & " · due " & Text(ThisItem.'Due Date', "mmm d")
+            X: =790
+            Y: =18
+            Width: =230
+            Size: =12
+      - lblTaskStatus:
+          Control: Label@2.5.1
+          Properties:
+            Text: =Text(ThisItem.'Task Status')
+            X: =1030
+            Y: =18
+            Width: =90
+            Size: =12
+      - btnDone:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="Mark done"
+            Visible: =ThisItem.'Task Status' = 'Task Statuses'.Open
+            OnSelect: |-
+              =Patch('Onboarding Tasks', ThisItem, { 'Task Status': 'Task Statuses'.Done });
+              If(
+                  CountRows(Filter('Onboarding Tasks', 'New Hire'.'New Hire' = varHire.'New Hire', 'Task Status' <> 'Task Statuses'.Done)) = 0,
+                  Set(varHire, Patch('New Hires', varHire, { 'Plan Status': 'Plan Statuses'.Complete }))
+              )
+            X: =1130
+            Y: =18
+            Width: =130
+            Height: =38
+            Size: =12
+            Fill: =RGBA(47, 93, 80, 1)
+      - btnRemove:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: ="Remove"
+            Visible: =ThisItem.'Task Source' = 'Task Sources'.Suggested && ThisItem.'Task Status' = 'Task Statuses'.Draft && varHire.'Plan Status' <> 'Plan Statuses'.'Waiting for approval'
+            OnSelect: =Remove('Onboarding Tasks', ThisItem)
+            X: =1130
+            Y: =18
+            Width: =130
+            Height: =38
+            Size: =12
+            Fill: =RGBA(150, 60, 60, 1)

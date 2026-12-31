@@ -1,0 +1,61 @@
+- lblAddTitle:
+    Control: Label@2.5.1
+    Properties:
+      Text: ="Add New Hire"
+      X: =40
+      Y: =30
+      Width: =600
+      Height: =60
+      Size: =28
+      FontWeight: =FontWeight.Bold
+      Color: =RGBA(47, 93, 80, 1)
+- lblNote:
+    Control: Label@2.5.1
+    Properties:
+      Text: =varHire.'Letter Note'
+      Visible: =varStep = 2
+      X: =40
+      Y: =90
+      Width: =900
+      Height: =35
+- btnRead:
+    Control: Classic/Button@2.2.0
+    Properties:
+      Text: =If(varBusy, "Reading the letter...", "Read letter")
+      Visible: =varStep = 1
+      DisplayMode: =If(varBusy, DisplayMode.Disabled, DisplayMode.Edit)
+      OnSelect: =Set(varBusy, true); SubmitForm(frmLetter)
+      X: =1026
+      Y: =140
+      Width: =300
+      Height: =50
+      Fill: =RGBA(47, 93, 80, 1)
+- btnDraft:
+    Control: Classic/Button@2.2.0
+    Properties:
+      Text: =If(varBusy, "Drafting the plan...", "Save and draft plan")
+      Visible: =varStep = 2
+      DisplayMode: |-
+        =If(
+            varBusy || !frmDetails.Valid ||
+            !IsMatch('Personal Email_DataCard1'.Update, Match.Email) ||
+            !IsMatch('Manager Email_DataCard1'.Update, Match.Email),
+            DisplayMode.Disabled,
+            DisplayMode.Edit
+        )
+      OnSelect: =Set(varBusy, true); SubmitForm(frmDetails)
+      X: =1026
+      Y: =140
+      Width: =300
+      Height: =50
+      Fill: =RGBA(47, 93, 80, 1)
+- btnCancel:
+    Control: Classic/Button@2.2.0
+    Properties:
+      Text: ="Cancel"
+      OnSelect: =Set(varBusy, false); ResetForm(frmLetter); ResetForm(frmDetails); Navigate(scrHires)
+      X: =1026
+      Y: =205
+      Width: =300
+      Height: =50
+      Fill: =RGBA(110, 110, 110, 1)

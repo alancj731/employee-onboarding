@@ -1,0 +1,85 @@
+- lblTitle:
+    Control: Label@2.5.1
+    Properties:
+      Text: ="New Hires"
+      X: =40
+      Y: =30
+      Width: =600
+      Height: =60
+      Size: =28
+      FontWeight: =FontWeight.Bold
+      Color: =RGBA(47, 93, 80, 1)
+- btnNew:
+    Control: Classic/Button@2.2.0
+    Properties:
+      Text: ="Add New Hire"
+      OnSelect: =Set(varHire, Blank()); Set(varStep, 1); NewForm(frmLetter); Navigate(scrAdd)
+      X: =1106
+      Y: =35
+      Width: =220
+      Height: =50
+      Fill: =RGBA(47, 93, 80, 1)
+- galHires:
+    Control: Gallery@2.15.0
+    Variant: Vertical
+    Properties:
+      Items: =Sort('New Hires', 'Start Date', SortOrder.Descending)
+      OnSelect: =Set(varHire, ThisItem); Navigate(scrPlan)
+      X: =40
+      Y: =120
+      Width: =1286
+      Height: =620
+      TemplateSize: =90
+    Children:
+      - lblName:
+          Control: Label@2.5.1
+          Properties:
+            Text: =ThisItem.'Full Name'
+            OnSelect: =Select(Parent)
+            X: =10
+            Y: =10
+            Width: =400
+            Height: =35
+            Size: =16
+            FontWeight: =FontWeight.Bold
+      - lblJob:
+          Control: Label@2.5.1
+          Properties:
+            Text: =ThisItem.'Job Title' & " · " & ThisItem.Department
+            OnSelect: =Select(Parent)
+            X: =10
+            Y: =45
+            Width: =400
+            Height: =30
+            Size: =12
+      - lblStart:
+          Control: Label@2.5.1
+          Properties:
+            Text: =Text(ThisItem.'Start Date', "mmm d, yyyy")
+            OnSelect: =Select(Parent)
+            X: =440
+            Y: =25
+            Width: =220
+      - lblStatus:
+          Control: Label@2.5.1
+          Properties:
+            Text: =Text(ThisItem.'Plan Status')
+            OnSelect: =Select(Parent)
+            X: =680
+            Y: =25
+            Width: =280
+      - lblProgress:
+          Control: Label@2.5.1
+          Properties:
+            OnSelect: =Select(Parent)
+            X: =980
+            Y: =25
+            Width: =280
+            Text: |-
+              =With(
+                  { tasks: Filter('Onboarding Tasks', 'New Hire'.'New Hire' = ThisItem.'New Hire') },
+                  If(
+                      IsEmpty(tasks), "No plan yet",
+                      CountIf(tasks, 'Task Status' = 'Task Statuses'.Done) & " of " & CountRows(tasks) & " done"
+                  )
+              )

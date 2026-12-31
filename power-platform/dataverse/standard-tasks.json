@@ -1,0 +1,12 @@
+[
+  { "title": "Collect tax and payroll forms", "description": "Send the forms and check they come back complete and signed.", "owner": "HR", "dueOffsetDays": -7 },
+  { "title": "Check proof of right to work", "description": "See the original documents and record that they were checked.", "owner": "HR", "dueOffsetDays": -5 },
+  { "title": "Order and prepare a laptop", "description": "Laptop is set up, updated and ready to hand over.", "owner": "IT", "dueOffsetDays": -5 },
+  { "title": "Give access to email and shared files", "description": "The work account can open the team's mailbox and files.", "owner": "IT", "dueOffsetDays": -1 },
+  { "title": "Plan the first week", "description": "Write a schedule with introductions, training and a first small piece of work.", "owner": "Manager", "dueOffsetDays": -3 },
+  { "title": "Choose a buddy", "description": "Ask a teammate to answer everyday questions for the first month.", "owner": "Manager", "dueOffsetDays": -3 },
+  { "title": "Sign in and change the initial password", "description": "Sign in with the work account and set a personal password.", "owner": "New Hire", "dueOffsetDays": 0 },
+  { "title": "Read and accept the employee handbook", "description": "Read the handbook and tell HR when it is done.", "owner": "New Hire", "dueOffsetDays": 4 },
+  { "title": "Complete security awareness training", "description": "Finish the online course and the short test at the end.", "owner": "New Hire", "dueOffsetDays": 7 },
+  { "title": "Hold a 30-day check-in", "description": "Talk about how it is going and agree on goals.", "owner": "Manager", "dueOffsetDays": 30 }
+]

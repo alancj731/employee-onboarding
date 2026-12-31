@@ -1,0 +1,29 @@
+{
+  "name": "onboarding-functions",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Reads offer letters, drafts Onboarding Plans and creates Work Accounts",
+  "main": "dist/index.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "esbuild src/index.ts --bundle --platform=node --target=node22 --format=cjs --external:@azure/functions-core --outfile=dist/index.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@azure-rest/ai-document-intelligence": "^1.1.0",
+    "@azure/functions": "^4.17.1",
+    "@azure/identity": "^4.14.1",
+    "openai": "^7.82.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@azure/core-rest-pipeline": "^1.25.1",
+    "@types/node": "^24.19.5",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "",
+    "FUNCTIONS_WORKER_RUNTIME": "node",
+    "DOCUMENT_INTELLIGENCE_ENDPOINT": "https://<name>.cognitiveservices.azure.com",
+    "OPENAI_ENDPOINT": "https://<name>.openai.azure.com",
+    "OPENAI_DEPLOYMENT": "plan-model",
+    "OPENAI_MODEL_REASONS": "true",
+    "ACCOUNT_DOMAIN": "<tenant>.onmicrosoft.com"
+  }
+}

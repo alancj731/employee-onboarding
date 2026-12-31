@@ -1,0 +1,165 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Onboarding Services",
+    "description": "Reads offer letters, drafts Onboarding Plans and creates Work Accounts.",
+    "version": "1.0"
+  },
+  "host": "your-function-app.azurewebsites.net",
+  "basePath": "/api",
+  "schemes": ["https"],
+  "consumes": ["application/json"],
+  "produces": ["application/json"],
+  "securityDefinitions": {
+    "functionKey": { "type": "apiKey", "in": "header", "name": "x-functions-key" }
+  },
+  "security": [{ "functionKey": [] }],
+  "paths": {
+    "/read-letter": {
+      "post": {
+        "operationId": "ReadLetter",
+        "summary": "Read an offer letter",
+        "description": "Finds the New Hire's details in a signed offer letter (PDF, 4 MB or less).",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "required": ["fileContent"],
+              "properties": {
+                "fileContent": { "type": "string", "x-ms-summary": "File content", "description": "The PDF in base64" }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The details found, or an unreadable result",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": { "type": "string", "x-ms-summary": "Status", "description": "read, partial or unreadable" },
+                "message": { "type": "string", "x-ms-summary": "Message for HR" },
+                "missing": { "type": "array", "x-ms-summary": "Missing details", "items": { "type": "string" } },
+                "details": {
+                  "type": "object",
+                  "properties": {
+                    "fullName": { "type": "string", "x-ms-summary": "Full name" },
+                    "personalEmail": { "type": "string", "x-ms-summary": "Personal email" },
+                    "jobTitle": { "type": "string", "x-ms-summary": "Job title" },
+                    "department": { "type": "string", "x-ms-summary": "Department" },
+                    "location": { "type": "string", "x-ms-summary": "Location" },
+                    "startDate": { "type": "string", "x-ms-summary": "Start date", "description": "YYYY-MM-DD, or empty" },
+                    "managerName": { "type": "string", "x-ms-summary": "Manager name" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/draft-plan": {
+      "post": {
+        "operationId": "DraftPlan",
+        "summary": "Draft an Onboarding Plan",
+        "description": "Returns every Standard Task plus up to five Suggested Tasks, with due dates.",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "required": ["jobTitle", "startDate", "standardTasks"],
+              "properties": {
+                "jobTitle": { "type": "string", "x-ms-summary": "Job title" },
+                "department": { "type": "string", "x-ms-summary": "Department" },
+                "location": { "type": "string", "x-ms-summary": "Location" },
+                "startDate": { "type": "string", "x-ms-summary": "Start date", "description": "YYYY-MM-DD" },
+                "standardTasks": {
+                  "type": "array",
+                  "x-ms-summary": "Standard tasks",
+                  "items": {
+                    "type": "object",
+                    "required": ["title", "owner", "dueOffsetDays"],
+                    "properties": {
+                      "title": { "type": "string", "x-ms-summary": "Title" },
+                      "description": { "type": "string", "x-ms-summary": "Description" },
+                      "owner": { "type": "string", "x-ms-summary": "Owner", "description": "HR, IT, Manager or New Hire" },
+                      "dueOffsetDays": { "type": "integer", "format": "int32", "x-ms-summary": "Due offset days" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The drafted plan",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "suggestions": { "type": "string", "x-ms-summary": "Suggestions", "description": "included or unavailable" },
+                "tasks": {
+                  "type": "array",
+                  "x-ms-summary": "Tasks",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "order": { "type": "integer", "format": "int32", "x-ms-summary": "Order" },
+                      "title": { "type": "string", "x-ms-summary": "Title" },
+                      "description": { "type": "string", "x-ms-summary": "Description" },
+                      "owner": { "type": "string", "x-ms-summary": "Owner" },
+                      "dueDate": { "type": "string", "x-ms-summary": "Due date" },
+                      "source": { "type": "string", "x-ms-summary": "Source" },
+                      "reason": { "type": "string", "x-ms-summary": "Reason" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/create-account": {
+      "post": {
+        "operationId": "CreateAccount",
+        "summary": "Create a Work Account",
+        "description": "Creates a real Microsoft account. Use it only after the manager has approved the plan, with secure inputs and outputs on.",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "required": ["fullName"],
+              "properties": {
+                "fullName": { "type": "string", "x-ms-summary": "Full name" },
+                "jobTitle": { "type": "string", "x-ms-summary": "Job title" },
+                "department": { "type": "string", "x-ms-summary": "Department" }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The account was created",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "username": { "type": "string", "x-ms-summary": "Username" },
+                "initialPassword": { "type": "string", "format": "password", "x-ms-summary": "Initial password" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

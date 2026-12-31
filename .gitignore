@@ -1,0 +1,22 @@
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+local.settings.json
+*.pem
+*.key
+
+# Node.js
+node_modules/
+dist/
+coverage/
+*.log
+
+# Deployment output
+.generated/
+*.zip
+
+# OS and editors
+.DS_Store
+.idea/
+.vscode/
